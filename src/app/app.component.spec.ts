@@ -1,18 +1,15 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
-import { WeatherListComponent } from './weather/weather-list/weather-list.component';
 
 describe('AppComponent', () => {
 
-  let h1: HTMLElement;
-  
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [
-        AppComponent
-      ],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppComponent],
+      providers: [provideRouter([])],
     }).compileComponents();
-  }));
+  });
 
 
 

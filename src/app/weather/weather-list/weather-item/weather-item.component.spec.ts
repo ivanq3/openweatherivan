@@ -5,13 +5,15 @@ describe('Component: WeatherItem', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [WeatherItemComponent]
+      imports: [WeatherItemComponent],
     });
   })
 
   it('should create the app', () => {
-    let fixture = TestBed.createComponent(WeatherItemComponent);
-    let app = fixture.debugElement.componentInstance;
+    const fixture = TestBed.createComponent(WeatherItemComponent);
+    fixture.componentRef.setInput('weatherItem', { city: 'Belgrade', wind: '3', temp: 17 });
+    fixture.detectChanges();
+    const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });
  

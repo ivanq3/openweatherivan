@@ -1,36 +1,46 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
+import { WeatherItemComponent } from './weather-item/weather-item.component';
 
 import { weatherModel } from '../weather.model';
 
+interface CityWeather {
+  name: string;
+  wind: { speed: number };
+  main: { temp: number };
+  coord: { lat: number; lon: number };
+}
+
 @Component({
+  imports: [DragDropModule, WeatherItemComponent],
   selector: 'app-weather-list',
   templateUrl: './weather-list.component.html',
   styleUrls: ['./weather-list.component.css']
 })
 export class WeatherListComponent implements OnInit, OnDestroy {
 
-  private weather: any;
-  private httpSub: Subscription;
+  private httpSub?: Subscription;
 
   constructor(private http: HttpClient, private router: Router) {}
 
-  weatherList : weatherModel[] = [];
+  readonly weatherList = signal<weatherModel[]>([]);
 
   // cities ids : 792680,787657,2867714,2643743,6359304
 
   getWeatherList() {
-    this.httpSub = this.http.get(`https://api.openweathermap.org/data/2.5/group?id=792680,787657,2867714,2643743,6359304&appid=${environment.openWeatherMapAPIKey}&units=metric`).subscribe( (responseData) => {
-      this.weather = responseData;
-      for (let i = 0; i < 5; i++){
-        // tslint:disable-next-line:max-line-length
-        const newItem: weatherModel = { city: this.weather.list[i].name , wind: (Math.round(this.weather.list[i].wind.speed)).toString(), temp: Math.round(this.weather.list[i].main.temp), lat: this.weather.list[i].coord.lat, lon: this.weather.list[i].coord.lon };
-        this.weatherList.push(newItem);
-      }
+    const url = `https://api.openweathermap.org/data/2.5/group?id=792680,787657,2867714,2643743,6359304&appid=${environment.openWeatherMapAPIKey}&units=metric`;
+    this.httpSub = this.http.get<{ list: CityWeather[] }>(url).subscribe(({ list }) => {
+      this.weatherList.set(list.map(({ name, wind, main, coord }) => ({
+        city: name,
+        wind: Math.round(wind.speed).toString(),
+        temp: Math.round(main.temp),
+        lat: coord.lat,
+        lon: coord.lon,
+      })));
     });
   }
 
@@ -38,15 +48,17 @@ export class WeatherListComponent implements OnInit, OnDestroy {
     this.getWeatherList();
   }
   
-  onCityWeather(weatherItem:any) {
+  onCityWeather(weatherItem: weatherModel) {
     this.router.navigate(['/','city',weatherItem.city]);
   }
 
-  drop(event: CdkDragDrop<any[]>) {
-    moveItemInArray(this.weatherList, event.previousIndex, event.currentIndex);
+  drop(event: CdkDragDrop<weatherModel[]>) {
+    const items = this.weatherList().slice();
+    moveItemInArray(items, event.previousIndex, event.currentIndex);
+    this.weatherList.set(items);
   }
   
   ngOnDestroy() {
-    this.httpSub.unsubscribe();
+    this.httpSub?.unsubscribe();
   }
 }
