@@ -1,13 +1,22 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
-import { Location } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 
-enum cities { 'Belgrade', 'Nis', 'Munich', 'London', 'Madrid' };
+const cityCoordinates: Readonly<Record<string, readonly [number, number] | undefined>> = {
+  Belgrade: [44.8, 20.47],
+  Nis: [43.32, 21.9],
+  Munich: [48.14, 11.58],
+  London: [51.51, -0.13],
+  Madrid: [40.49, -3.68],
+};
 
 @Component({
+  imports: [DatePipe, MatButtonModule, MatCardModule],
   selector: 'app-weather-city',
   templateUrl: './weather-city.component.html',
   styleUrls: ['./weather-city.component.css']
@@ -22,76 +31,31 @@ export class WeatherCityComponent implements OnInit {
   vertical = false;
 
   // @Input() weatherItem : weatherModel;
-  cityHour: string;
-  private lat: number;
-  private lon: number;
-  private url: string = '';
-  cityHourly : { dt: number, temp: number}[] = [];
+  readonly cityHour = signal('');
+  readonly cityHourly = signal<{ dt: number; temp: number }[]>([]);
 
   constructor(private _location: Location, private activatedRoute: ActivatedRoute, private http: HttpClient ) {}
 
-  private checkCity(city) {
-    if (city in cities) {
-      this.cityHour = city;
-      return true;
-    } else {
-      this.cityHour = 'Belgrade';
-      return false;
-    }
-  }
-
-  private setLatLon(city:string) {
-    switch (city) {
-      case 'Belgrade':{
-        this.lat = 44.8;
-        this.lon = 20.47;
-        break;
-      }
-      case 'Nis': {
-        this.lat = 43.32;
-        this.lon = 21.9;
-        break;
-      }
-      case 'Munich': {
-        this.lat = 48.14;
-        this.lon = 11.58;
-      }
-      case 'London': {
-        this.lat = 51.51;
-        this.lon = -0.13;
-      }
-      case 'Madrid': {
-        this.lat = 40.49;
-        this.lon = -3.68;
-      }
-      default: 'Belgrade'
-        break;
-    }
-  }
-
-  private buildUrl() {
-    this.url = `https://api.openweathermap.org/data/2.5/onecall?lat=${this.lat}&lon=${this.lon}&appid=${environment.openWeatherMapAPIKey}&units=metric&exclude=daily,alerts,minutely`
-  }
-
   ngOnInit() {
     this.activatedRoute.params.subscribe((p) => {
-      this.cityHour = p.city;
-      this.setLatLon(p.city);
-      this.buildUrl();
+      const city = Object.hasOwn(cityCoordinates, p.city) ? p.city : 'Belgrade';
+      this.cityHour.set(city);
+      const coordinates = cityCoordinates[city];
+      if (!coordinates) return;
+      const [lat, lon] = coordinates;
+      const url = `https://api.openweathermap.org/data/2.5/onecall?lat=${lat}&lon=${lon}&appid=${environment.openWeatherMapAPIKey}&units=metric&exclude=daily,alerts,minutely`;
       
-      this.http.get<any>(this.url)
+      this.http.get<{ hourly: { dt: number; temp: number }[] }>(url)
         .pipe(
           map((resData) => {
             return resData.hourly;
           })
         )
         .subscribe((resData) => {
-          for(let i = 0; i < 48; i++){
-            let newTime : { dt: number, temp:number} = { dt : null, temp: null};
-            newTime.dt = resData[i].dt*1000;
-            newTime.temp = Math.round(resData[i].temp);
-            this.cityHourly.push(newTime);
-          }
+          this.cityHourly.set(resData.slice(0, 48).map(({ dt, temp }) => ({
+            dt: dt * 1000,
+            temp: Math.round(temp),
+          })));
       });
     })
   }

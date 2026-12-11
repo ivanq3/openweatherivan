@@ -6,9 +6,11 @@
     <div class="wind-top">Wind</div>
     <div class="temperature-top">Temperature</div>
 </div>
-<div class="boundary" cdkDropList (cdkDropListDropped)="drop($event)">
-    <div *ngFor="let weatherItem of weatherList" cdkDragLockAxis="y" cdkDragBoundary=".boundary" cdkDrag>
-        <app-weather-item [weatherItem]="weatherItem" (click)="onCityWeather(weatherItem)">
-        </app-weather-item>
-    </div>
+<div class="boundary" cdkDropList [cdkDropListData]="weatherList()" (cdkDropListDropped)="drop($event)">
+    @for (weatherItem of weatherList(); track weatherItem.city) {
+        <div cdkDragLockAxis="y" cdkDragBoundary=".boundary" cdkDrag>
+            <app-weather-item [weatherItem]="weatherItem" (click)="onCityWeather(weatherItem)">
+            </app-weather-item>
+        </div>
+    }
 </div>

@@ -19,24 +19,32 @@ Angular router is used for handling navigation. A very simple use case, please v
 No guards nor injectors were used in this project.
 
 ### Automatically generated  
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 9.1.3. ! Upgraded to version 10
+This project uses Angular 22. Use Node.js 22.22.3 or newer on the Node 22 release line, Node.js 24.15.0 or newer on the Node 24 release line, or Node.js 26 or newer.
 
 ## Development server
 
-Make sure to run `npm install` before `ng serve`. 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+Run `npm ci` to install dependencies. Create `src/environments/environment.ts` with the following configuration:
+
+```ts
+export const environment = {
+  production: false,
+  openWeatherMapAPIKey: '',
+};
+```
+
+Set `openWeatherMapAPIKey` to your OpenWeather key for live requests. Run `npm start` and open `http://localhost:4200/`. The app reloads when source files change.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+Run `npm run build` to build the project into `dist/openweathermap`. For a production build, create `src/environments/environment.prod.ts` with the same fields and set `production` to `true`, then run `npm run build -- --configuration production`.
 
 ## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npm test -- --watch=false` to execute the unit tests with [Vitest](https://vitest.dev/). Run `npm run lint` to check the TypeScript source.
 
 ## Running end-to-end tests
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+Run `npx playwright install chromium` once, then run `npm run e2e`. The browser test uses mocked OpenWeather responses, so it can run with an empty API key.
 
 ## Further help
 

@@ -1,7 +1,8 @@
 <div class="grad">
     <button mat-button color="primary" (click)="goHome()">Back To City Selection</button>
-    <h1>Weather for {{ cityHour }}</h1>
-    <div *ngFor="let city of cityHourly">
+    <h1>Weather for {{ cityHour() }}</h1>
+    @for (city of cityHourly(); track city.dt) {
+    <div>
         <mat-card>
             <div id="tabela">
                 <div>
@@ -14,4 +15,5 @@
             </div>
         </mat-card>
     </div>
+    }
 </div>

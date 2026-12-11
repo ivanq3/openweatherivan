@@ -4,6 +4,9 @@
 /dist
 /tmp
 /out-tsc
+/.angular/cache
+/playwright-report
+/test-results
 # Only exists if Bazel was run
 /bazel-out
 
